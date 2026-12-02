@@ -12,6 +12,8 @@ const GEMINI_MODEL = 'gemini-3.8-flash';
 const MAX_BODY_BYTES = 16_000;
 const CACHE_MS = 10 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
+const CONTACT_LOGO_FILE = path.join(ROOT, 'Ecosynic Africa Shield Logo.png');
+const CONTACT_LOGO_CID = 'ecosynic-africa-contact-logo';
 const rateLimits = new Map();
 const forecastCache = new Map();
 
@@ -105,6 +107,42 @@ function createSmtpTransport() {
     greetingTimeout: 10_000,
     socketTimeout: 15_000,
   });
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]);
+}
+
+function contactEmailHtml({ name, email, inquiry, message }) {
+  return `<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:24px 12px;background:#f2f4ee">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:640px;margin:0 auto;border-collapse:collapse;background:#fff">
+      <tr>
+        <td style="padding:30px 36px;background:#1d2c22">
+          <img src="cid:${CONTACT_LOGO_CID}" width="150" alt="Ecosynic Africa" style="display:block;width:150px;max-width:100%;height:auto;border:0">
+          <p style="margin:22px 0 8px;color:#d8ee70;font:700 11px/1.4 Arial,sans-serif;letter-spacing:2px">WEBSITE ENQUIRY</p>
+          <h1 style="margin:0;color:#fff;font:700 28px/1.25 Arial,sans-serif">New enquiry for Ecosynic Africa</h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:30px 36px;color:#344137;font:16px/1.6 Arial,sans-serif">
+          <p><strong>Enquiry type:</strong> ${escapeHtml(inquiry)}</p>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}" style="color:#344b36">${escapeHtml(email)}</a></p>
+          <p style="margin-bottom:8px"><strong>Message:</strong></p>
+          <div style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(message)}</div>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
 }
 
 function sendJson(response, status, body) {
@@ -342,12 +380,20 @@ async function sendInquiry(request, response) {
   try {
     const transporter = createSmtpTransport();
     if (!transporter) throw new Error('SMTP is not configured.');
+    const logo = await fs.promises.readFile(CONTACT_LOGO_FILE);
     await transporter.sendMail({
       from: { name: 'Ecosynic Africa', address: process.env.MAIL_FROM || process.env.SMTP_USER },
       to: process.env.MAIL_TO || 'info@ecosynic.or.ke',
       replyTo: email,
       subject: `Website enquiry: ${inquiry}`,
       text: `Name: ${name}\nEmail: ${email}\nEnquiry type: ${inquiry}\n\n${message}`,
+      html: contactEmailHtml({ name, email, inquiry, message }),
+      attachments: [{
+        filename: 'ecosynic-africa-logo.png',
+        content: logo,
+        contentType: 'image/png',
+        cid: CONTACT_LOGO_CID,
+      }],
     });
   } catch (error) {
     console.error(`Contact email delivery failed (${error.code || error.name || 'Error'}).`);
