@@ -126,7 +126,13 @@ function contactEmailHtml({ name, email, inquiry, message }) {
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:640px;margin:0 auto;border-collapse:collapse;background:#fff">
       <tr>
         <td style="padding:30px 36px;background:#1d2c22">
-          <img src="cid:${CONTACT_LOGO_CID}" width="150" alt="Ecosynic Africa" style="display:block;width:150px;max-width:100%;height:auto;border:0">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td style="padding:5px 8px;border-radius:4px;background:#fff">
+                <img src="cid:${CONTACT_LOGO_CID}" width="150" alt="Ecosynic Africa" style="display:block;width:150px;max-width:100%;height:auto;border:0">
+              </td>
+            </tr>
+          </table>
           <p style="margin:22px 0 8px;color:#d8ee70;font:700 11px/1.4 Arial,sans-serif;letter-spacing:2px">WEBSITE ENQUIRY</p>
           <h1 style="margin:0;color:#fff;font:700 28px/1.25 Arial,sans-serif">New enquiry for Ecosynic Africa</h1>
         </td>
