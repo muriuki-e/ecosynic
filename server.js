@@ -123,27 +123,53 @@ function contactEmailHtml({ name, email, inquiry, message }) {
   return `<!doctype html>
 <html lang="en">
   <body style="margin:0;padding:24px 12px;background:#f2f4ee">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:640px;margin:0 auto;border-collapse:collapse;background:#fff">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;background:#f2f4ee">
       <tr>
-        <td style="padding:30px 36px;background:#1d2c22">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+        <td align="center" style="padding:12px">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="640" style="width:100%;max-width:640px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #e4e9e1;border-radius:12px;overflow:hidden">
             <tr>
-              <td style="padding:5px 8px;border-radius:4px;background:#fff">
-                <img src="cid:${CONTACT_LOGO_CID}" width="150" alt="Ecosynic Africa" style="display:block;width:150px;max-width:100%;height:auto;border:0">
+              <td style="padding:32px 36px;background:#1d2c22">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="padding:6px 10px;border-radius:6px;background:#fff">
+                      <img src="cid:${CONTACT_LOGO_CID}" width="150" alt="Ecosynic Africa" style="display:block;width:150px;max-width:100%;height:auto;border:0">
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:24px 0 8px;color:#d8ee70;font:700 11px/1.4 Arial,sans-serif;letter-spacing:2px">ECOSYNIC AFRICA&nbsp;&nbsp;·&nbsp;&nbsp;WEBSITE ENQUIRY</p>
+                <h1 style="margin:0;color:#fff;font:700 28px/1.25 Arial,sans-serif">A new message has arrived</h1>
               </td>
             </tr>
+            <tr>
+              <td style="padding:30px 36px 34px;color:#344137;font:15px/1.6 Arial,sans-serif">
+                <p style="margin:0 0 22px;color:#5d695f">Someone has contacted Ecosynic Africa through the website. Their details are below.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;background:#f6f8f4;border:1px solid #e6ebe3">
+                  <tr>
+                    <td style="padding:12px 16px;color:#687568;font:700 11px/1.4 Arial,sans-serif;letter-spacing:1px">ENQUIRY TYPE</td>
+                    <td align="right" style="padding:12px 16px;color:#26382b;font:600 14px/1.5 Arial,sans-serif">${escapeHtml(inquiry)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:12px 16px;border-top:1px solid #e6ebe3;color:#687568;font:700 11px/1.4 Arial,sans-serif;letter-spacing:1px">FROM</td>
+                    <td align="right" style="padding:12px 16px;border-top:1px solid #e6ebe3;color:#26382b;font:600 14px/1.5 Arial,sans-serif">${escapeHtml(name)}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:12px 16px;border-top:1px solid #e6ebe3;color:#687568;font:700 11px/1.4 Arial,sans-serif;letter-spacing:1px">EMAIL</td>
+                    <td align="right" style="padding:12px 16px;border-top:1px solid #e6ebe3;font:14px/1.5 Arial,sans-serif"><a href="mailto:${escapeHtml(email)}" style="color:#344b36;text-decoration:none">${escapeHtml(email)}</a></td>
+                  </tr>
+                </table>
+                <p style="margin:26px 0 9px;color:#687568;font:700 11px/1.4 Arial,sans-serif;letter-spacing:1px">MESSAGE</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse">
+                  <tr>
+                    <td style="padding:18px 20px;border-left:4px solid #d8ee70;background:#f8f9f6;color:#344137;font:15px/1.7 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(message)}</td>
+                  </tr>
+                </table>
+                <p style="margin:24px 0 0;color:#687568;font:13px/1.6 Arial,sans-serif">Reply to this email to respond directly to the sender.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:18px 36px;border-top:1px solid #e6ebe3;background:#f8f9f6;color:#758075;font:12px/1.5 Arial,sans-serif">Ecosynic Africa · Website contact notification</td>
+            </tr>
           </table>
-          <p style="margin:22px 0 8px;color:#d8ee70;font:700 11px/1.4 Arial,sans-serif;letter-spacing:2px">WEBSITE ENQUIRY</p>
-          <h1 style="margin:0;color:#fff;font:700 28px/1.25 Arial,sans-serif">New enquiry for Ecosynic Africa</h1>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:30px 36px;color:#344137;font:16px/1.6 Arial,sans-serif">
-          <p><strong>Enquiry type:</strong> ${escapeHtml(inquiry)}</p>
-          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
-          <p><strong>Email:</strong> <a href="mailto:${escapeHtml(email)}" style="color:#344b36">${escapeHtml(email)}</a></p>
-          <p style="margin-bottom:8px"><strong>Message:</strong></p>
-          <div style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(message)}</div>
         </td>
       </tr>
     </table>
