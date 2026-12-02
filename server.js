@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const { GoogleGenAI } = require('@google/genai');
+const nodemailer = require('nodemailer');
 const { createInquiry, handleAdmin, handleArticles, handleArticleImage, handleContent, handleContentImage, handleGallery, handleGalleryPhoto, handleInquiries, handleSiteStatus, handleTeam, handleTeamPhoto } = require('./lib/team-api');
 const { handleNewsletter, unsubscribe } = require('./lib/newsletter-api');
 
@@ -89,6 +90,21 @@ function loadLocalEnvironment() {
     const value = match[2].replace(/^(?:"([\s\S]*)"|'([\s\S]*)')$/, (_, doubleQuoted, singleQuoted) => doubleQuoted ?? singleQuoted);
     process.env[match[1]] = value;
   }
+} 
+
+function createSmtpTransport() {
+  const { SMTP_HOST: host, SMTP_USER: user, SMTP_PASSWORD: pass } = process.env;
+  if (!host || !user || !pass) return null;
+  const port = Number(process.env.SMTP_PORT || 587);
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure: process.env.SMTP_SECURE === 'true' || port === 465,
+    auth: { user, pass },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
 }
 
 function sendJson(response, status, body) {
@@ -317,11 +333,29 @@ async function sendInquiry(request, response) {
 
   try {
     await createInquiry({ name, email, inquiry, message });
-    sendJson(response, 200, { message: 'Your enquiry has been sent. Thank you for getting in touch.' });
   } catch (error) {
-    console.error(`Contact inbox delivery failed (${error.code || error.name || 'Error'}).`);
+    console.error(`Contact inbox storage failed (${error.code || error.name || 'Error'}).`);
     sendJson(response, 503, { error: 'We could not save your enquiry right now. Please try again later or email info@ecosynic.or.ke.' });
+    return;
   }
+
+  try {
+    const transporter = createSmtpTransport();
+    if (!transporter) throw new Error('SMTP is not configured.');
+    await transporter.sendMail({
+      from: { name: 'Ecosynic Africa', address: process.env.MAIL_FROM || process.env.SMTP_USER },
+      to: process.env.MAIL_TO || 'info@ecosynic.or.ke',
+      replyTo: email,
+      subject: `Website enquiry: ${inquiry}`,
+      text: `Name: ${name}\nEmail: ${email}\nEnquiry type: ${inquiry}\n\n${message}`,
+    });
+  } catch (error) {
+    console.error(`Contact email delivery failed (${error.code || error.name || 'Error'}).`);
+    sendJson(response, 503, { error: 'Your enquiry was sent to the admin, but could not be sent by email. Please try again later or email info@ecosynic.or.ke.' });
+    return;
+  }
+
+  sendJson(response, 200, { message: 'Your enquiry has been emailed. Thank you for getting in touch.' });
 }
 
 async function handleContact(request, response) {
