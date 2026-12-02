@@ -14,6 +14,8 @@ const CACHE_MS = 10 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const CONTACT_LOGO_FILE = path.join(ROOT, 'Ecosynic Africa Shield Logo.png');
 const CONTACT_LOGO_CID = 'ecosynic-africa-contact-logo';
+const CONTACT_NATURE_IMAGE_FILE = path.join(ROOT, 'images', 'contact-email-forest.jpg');
+const CONTACT_NATURE_IMAGE_CID = 'ecosynic-africa-nature-background';
 const rateLimits = new Map();
 const forecastCache = new Map();
 
@@ -122,52 +124,59 @@ function escapeHtml(value) {
 function contactEmailHtml({ name, email, inquiry, message }) {
   return `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px 12px;background:#f2f4ee">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;background:#f2f4ee">
+  <body style="margin:0;padding:24px 12px;background:#fff">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;background:#fff">
       <tr>
         <td align="center" style="padding:12px">
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="640" style="width:100%;max-width:640px;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #e4e9e1;border-radius:12px;overflow:hidden">
             <tr>
-              <td style="padding:32px 36px;background:#1d2c22">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <td background="cid:${CONTACT_NATURE_IMAGE_CID}" bgcolor="#1d2c22" style="background-color:#1d2c22;background-image:url('cid:${CONTACT_NATURE_IMAGE_CID}');background-position:center center;background-size:cover">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse">
                   <tr>
-                    <td style="padding:6px 10px;border-radius:6px;background:#fff">
-                      <img src="cid:${CONTACT_LOGO_CID}" width="150" alt="Ecosynic Africa" style="display:block;width:150px;max-width:100%;height:auto;border:0">
+                    <td style="padding:36px;background-color:#1d2c22;background-color:rgba(15,31,20,0.78)">
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td style="padding:6px 10px;border-radius:6px;background:#fff">
+                            <img src="cid:${CONTACT_LOGO_CID}" width="150" alt="Ecosynic Africa" style="display:block;width:150px;max-width:100%;height:auto;border:0">
+                          </td>
+                        </tr>
+                      </table>
+                      <p style="margin:26px 0 8px;color:#d8ee70;font:700 12px/1.4 Arial,sans-serif;letter-spacing:2px">ECOSYNIC AFRICA&nbsp;&nbsp;·&nbsp;&nbsp;WEBSITE ENQUIRY</p>
+                      <h1 style="margin:0;color:#fff;font:700 34px/1.2 Arial,sans-serif">A new message has arrived</h1>
+                      <p style="margin:14px 0 0;color:#f0f4ee;font:18px/1.55 Arial,sans-serif">A new enquiry is ready for your team.</p>
                     </td>
                   </tr>
                 </table>
-                <p style="margin:24px 0 8px;color:#d8ee70;font:700 11px/1.4 Arial,sans-serif;letter-spacing:2px">ECOSYNIC AFRICA&nbsp;&nbsp;·&nbsp;&nbsp;WEBSITE ENQUIRY</p>
-                <h1 style="margin:0;color:#fff;font:700 28px/1.25 Arial,sans-serif">A new message has arrived</h1>
               </td>
             </tr>
             <tr>
-              <td style="padding:30px 36px 34px;color:#344137;font:15px/1.6 Arial,sans-serif">
-                <p style="margin:0 0 22px;color:#5d695f">Someone has contacted Ecosynic Africa through the website. Their details are below.</p>
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;background:#f6f8f4;border:1px solid #e6ebe3">
+              <td style="padding:32px 36px 36px;background:#fff;color:#26332a;font:17px/1.7 Arial,sans-serif">
+                <p style="margin:0 0 24px;color:#4b5a4f;font:18px/1.6 Arial,sans-serif">Someone has contacted Ecosynic Africa through the website. Their details are below.</p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;background:#fff;border:1px solid #e1e6e1">
                   <tr>
-                    <td style="padding:12px 16px;color:#687568;font:700 11px/1.4 Arial,sans-serif;letter-spacing:1px">ENQUIRY TYPE</td>
-                    <td align="right" style="padding:12px 16px;color:#26382b;font:600 14px/1.5 Arial,sans-serif">${escapeHtml(inquiry)}</td>
+                    <td style="padding:14px 16px;color:#687568;font:700 12px/1.4 Arial,sans-serif;letter-spacing:1px">ENQUIRY TYPE</td>
+                    <td align="right" style="padding:14px 16px;color:#26382b;font:600 16px/1.5 Arial,sans-serif">${escapeHtml(inquiry)}</td>
                   </tr>
                   <tr>
-                    <td style="padding:12px 16px;border-top:1px solid #e6ebe3;color:#687568;font:700 11px/1.4 Arial,sans-serif;letter-spacing:1px">FROM</td>
-                    <td align="right" style="padding:12px 16px;border-top:1px solid #e6ebe3;color:#26382b;font:600 14px/1.5 Arial,sans-serif">${escapeHtml(name)}</td>
+                    <td style="padding:14px 16px;border-top:1px solid #e6ebe3;color:#687568;font:700 12px/1.4 Arial,sans-serif;letter-spacing:1px">FROM</td>
+                    <td align="right" style="padding:14px 16px;border-top:1px solid #e6ebe3;color:#26382b;font:600 16px/1.5 Arial,sans-serif">${escapeHtml(name)}</td>
                   </tr>
                   <tr>
-                    <td style="padding:12px 16px;border-top:1px solid #e6ebe3;color:#687568;font:700 11px/1.4 Arial,sans-serif;letter-spacing:1px">EMAIL</td>
-                    <td align="right" style="padding:12px 16px;border-top:1px solid #e6ebe3;font:14px/1.5 Arial,sans-serif"><a href="mailto:${escapeHtml(email)}" style="color:#344b36;text-decoration:none">${escapeHtml(email)}</a></td>
+                    <td style="padding:14px 16px;border-top:1px solid #e6ebe3;color:#687568;font:700 12px/1.4 Arial,sans-serif;letter-spacing:1px">EMAIL</td>
+                    <td align="right" style="padding:14px 16px;border-top:1px solid #e6ebe3;font:16px/1.5 Arial,sans-serif"><a href="mailto:${escapeHtml(email)}" style="color:#344b36;text-decoration:none">${escapeHtml(email)}</a></td>
                   </tr>
                 </table>
-                <p style="margin:26px 0 9px;color:#687568;font:700 11px/1.4 Arial,sans-serif;letter-spacing:1px">MESSAGE</p>
+                <p style="margin:28px 0 10px;color:#344137;font:700 13px/1.4 Arial,sans-serif;letter-spacing:1px">MESSAGE</p>
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse">
                   <tr>
-                    <td style="padding:18px 20px;border-left:4px solid #d8ee70;background:#f8f9f6;color:#344137;font:15px/1.7 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(message)}</td>
+                    <td style="padding:20px;border:1px solid #e1e6e1;border-left:4px solid #55845e;background:#fff;color:#26332a;font:18px/1.75 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(message)}</td>
                   </tr>
                 </table>
-                <p style="margin:24px 0 0;color:#687568;font:13px/1.6 Arial,sans-serif">Reply to this email to respond directly to the sender.</p>
+                <p style="margin:26px 0 0;color:#59665d;font:15px/1.6 Arial,sans-serif">Reply to this email to respond directly to the sender.</p>
               </td>
             </tr>
             <tr>
-              <td style="padding:18px 36px;border-top:1px solid #e6ebe3;background:#f8f9f6;color:#758075;font:12px/1.5 Arial,sans-serif">Ecosynic Africa · Website contact notification</td>
+              <td style="padding:18px 36px;border-top:1px solid #e6ebe3;background:#fff;color:#758075;font:12px/1.5 Arial,sans-serif">Ecosynic Africa · Website contact notification · Photo: <a href="https://commons.wikimedia.org/wiki/File:Bali,_Forest,_Trees,_East_Bali,_Indonesia.jpg" style="color:#53675a;text-decoration:none">“Bali, Forest, Trees, East Bali, Indonesia”</a> by <a href="https://commons.wikimedia.org/wiki/User:Argenberg" style="color:#53675a;text-decoration:none">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0/" style="color:#53675a;text-decoration:none">CC BY 4.0</a>.</td>
             </tr>
           </table>
         </td>
@@ -412,7 +421,10 @@ async function sendInquiry(request, response) {
   try {
     const transporter = createSmtpTransport();
     if (!transporter) throw new Error('SMTP is not configured.');
-    const logo = await fs.promises.readFile(CONTACT_LOGO_FILE);
+    const [logo, natureImage] = await Promise.all([
+      fs.promises.readFile(CONTACT_LOGO_FILE),
+      fs.promises.readFile(CONTACT_NATURE_IMAGE_FILE),
+    ]);
     await transporter.sendMail({
       from: { name: 'Ecosynic Africa', address: process.env.MAIL_FROM || process.env.SMTP_USER },
       to: process.env.MAIL_TO || 'info@ecosynic.or.ke',
@@ -425,6 +437,11 @@ async function sendInquiry(request, response) {
         content: logo,
         contentType: 'image/png',
         cid: CONTACT_LOGO_CID,
+      }, {
+        filename: 'ecosynic-forest-background.jpg',
+        content: natureImage,
+        contentType: 'image/jpeg',
+        cid: CONTACT_NATURE_IMAGE_CID,
       }],
     });
   } catch (error) {
