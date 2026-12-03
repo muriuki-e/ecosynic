@@ -9,6 +9,7 @@ const { handleNewsletter, unsubscribe } = require('./lib/newsletter-api');
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 4173);
 const GEMINI_MODEL = 'gemini-3.8-flash';
+const GEMINI_FALLBACK_MODEL = 'gemini-3.6-flash';
 const MAX_BODY_BYTES = 16_000;
 const CACHE_MS = 10 * 60 * 1000;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -368,13 +369,13 @@ async function getAdvice(request, response) {
   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   const startedAt = Date.now();
   console.log('Gemini Interactions request started.');
-  const interaction = await ai.interactions.create({
-    model: GEMINI_MODEL,
+  const interactionRequest = {
     input: [...history, latestQuestion].join('\n\n'),
     system_instruction: 'You are Ecosynic Africa’s climate and agricultural advice assistant. Give clear, practical, locally relevant advice in plain language. Use the supplied seven-day weather forecast, state uncertainty, distinguish a weather forecast from a long-term climate projection, and never invent live data. Ask one short follow-up if location, crop, growth stage, or timing is essential. Avoid guarantees about yields or safety. Encourage users to follow official local weather alerts and consult local agricultural extension experts for high-risk decisions. Use short bullets when useful.',
     generation_config: { temperature: 0.35, max_output_tokens: 700, thinking_level: 'low' },
     store: false,
-  }, {
+  };
+  const requestOptions = {
     timeout_ms: 30_000,
     retries: {
       strategy: 'attempt-count-backoff',
@@ -387,7 +388,15 @@ async function getAdvice(request, response) {
       },
       retryConnectionErrors: true,
     },
-  });
+  };
+  let interaction;
+  try {
+    interaction = await ai.interactions.create({ model: GEMINI_MODEL, ...interactionRequest }, requestOptions);
+  } catch (error) {
+    if (Number(error.status) !== 503) throw error;
+    console.warn(`Gemini model ${GEMINI_MODEL} returned 503; retrying with ${GEMINI_FALLBACK_MODEL}.`);
+    interaction = await ai.interactions.create({ model: GEMINI_FALLBACK_MODEL, ...interactionRequest }, requestOptions);
+  }
   console.log(`Gemini Interactions request completed in ${Date.now() - startedAt}ms.`);
   const reply = interaction.output_text?.trim();
   if (!reply) throw new Error('The AI service returned an empty answer.');
