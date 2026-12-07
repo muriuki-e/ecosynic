@@ -164,159 +164,86 @@ if (footerMain && !footerMain.querySelector('.footer-resources')) {
   footerMain.append(resources);
 }
 
-const resourceNotifications = [
-  {
-    topic: 'REGIONAL SCOPE',
-    title: 'Get to know our region',
-    message: 'Explore the counties at the heart of Ecosynic’s regional focus.',
-    link: 'Explore our focus',
-    href: 'geographic-scope.html',
-  },
-  {
-    topic: 'QUICK ANSWERS',
-    title: 'Curious about Ecosynic?',
-    message: 'Find helpful details about our work, reporting and ways to connect.',
-    link: 'Browse the FAQs',
-    href: 'faq.html',
-  },
-  {
-    topic: 'EMAIL UPDATES',
-    title: 'Good ideas are worth sharing',
-    message: 'Get occasional Ecosynic news and updates delivered to your inbox.',
-    link: 'See email updates',
-    href: 'newsletter.html',
-  },
-  {
-    topic: 'FIELD STORIES',
-    title: 'See climate action in practice',
-    message: 'Explore stories and perspectives from across our work.',
-    link: 'Read our stories',
-    href: 'articles.html',
-  },
-];
-
-let resourceNotificationsMuted = false;
-try {
-  resourceNotificationsMuted = localStorage.getItem('ecosynic-resource-notifications-muted') === 'true';
-} catch {
-  resourceNotificationsMuted = false;
-}
-
-if (primaryNav) {
-  const notification = document.createElement('aside');
-  notification.className = 'resource-notification';
-  notification.setAttribute('role', 'status');
-  notification.setAttribute('aria-label', 'More from Ecosynic');
-  notification.setAttribute('aria-hidden', 'true');
-  notification.hidden = true;
-  notification.innerHTML = `
-    <div class="resource-notification-content">
-      <div class="resource-notification-heading">
-        <span class="resource-notification-icon" aria-hidden="true">e</span>
-        <div>
-          <span class="resource-notification-overline"></span>
-          <h2></h2>
+const footerResources = footerMain?.querySelector('.footer-resources');
+if (footerResources) {
+  const phoneWidget = document.createElement('aside');
+  phoneWidget.className = 'quick-links-phone';
+  phoneWidget.setAttribute('aria-label', 'Ecosynic quick links');
+  phoneWidget.hidden = true;
+  phoneWidget.innerHTML = `
+    <div class="quick-phone-shell">
+      <div class="quick-phone-screen">
+        <div class="quick-phone-status" aria-hidden="true">
+          <span>9:41</span>
+          <span class="quick-phone-status-icons">●●● ▰</span>
         </div>
-        <button class="resource-notification-mute" type="button" aria-label="Mute rotating notifications">Mute</button>
-        <button class="resource-notification-close" type="button" aria-label="Dismiss discovery notification">&times;</button>
+        <span class="quick-phone-island" aria-hidden="true"></span>
+        <button class="quick-phone-close" type="button" aria-label="Close quick links">×</button>
+        <div class="quick-phone-brand">
+          <span class="quick-phone-mark" aria-hidden="true">e</span>
+          <span>ECOSYNIC AFRICA</span>
+        </div>
+        <p class="quick-phone-kicker">QUICK ACCESS</p>
+        <h2>Explore Ecosynic</h2>
+        <p class="quick-phone-intro">Find answers, stories and ways to get involved.</p>
+        <nav class="quick-phone-links" aria-label="Quick links"></nav>
+        <p class="quick-phone-footer">Rooted in place. Built for what’s next.</p>
+        <span class="quick-phone-home-indicator" aria-hidden="true"></span>
       </div>
-      <p></p>
-      <a class="resource-notification-action" href=""><span></span><span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="resource-notification-muted" hidden>
-      <span>Discovery notifications are muted</span>
-      <button class="resource-notification-resume" type="button">Resume</button>
     </div>
   `;
-  document.body.append(notification);
-
-  const content = notification.querySelector('.resource-notification-content');
-  const mutedState = notification.querySelector('.resource-notification-muted');
-  const topic = notification.querySelector('.resource-notification-overline');
-  const title = notification.querySelector('h2');
-  const message = notification.querySelector('p');
-  const action = notification.querySelector('.resource-notification-action');
-  const muteButton = notification.querySelector('.resource-notification-mute');
-  const dismissButton = notification.querySelector('.resource-notification-close');
-  const resumeButton = notification.querySelector('.resource-notification-resume');
-  let nextNotificationIndex = 0;
-  let dismissTimer;
-  let cycleTimer;
-
-  const dismissNotification = () => {
-    if (notification.hidden || !notification.classList.contains('is-visible')) return;
-    notification.classList.remove('is-visible');
-    notification.setAttribute('aria-hidden', 'true');
-    window.clearTimeout(dismissTimer);
-    window.setTimeout(() => {
-      if (!notification.classList.contains('is-visible')) notification.hidden = true;
-    }, 550);
-  };
-
-  const saveMutePreference = (muted) => {
-    try {
-      localStorage.setItem('ecosynic-resource-notifications-muted', String(muted));
-    } catch {
-      // The current page still applies the preference when storage is unavailable.
-    }
-  };
-
-  const muteNotifications = () => {
-    resourceNotificationsMuted = true;
-    saveMutePreference(true);
-    window.clearTimeout(dismissTimer);
-    window.clearTimeout(cycleTimer);
-    content.hidden = true;
-    mutedState.hidden = false;
-    notification.classList.add('is-muted', 'is-visible');
-    notification.setAttribute('aria-label', 'Discovery notifications muted');
-    notification.setAttribute('aria-hidden', 'false');
-    notification.hidden = false;
-    resumeButton.focus();
-  };
-
-  const showNextNotification = () => {
-    if (resourceNotificationsMuted) return;
-    const item = resourceNotifications[nextNotificationIndex];
-    nextNotificationIndex = (nextNotificationIndex + 1) % resourceNotifications.length;
-    topic.textContent = `ECOSYNIC · ${item.topic}`;
-    title.textContent = item.title;
-    message.textContent = item.message;
-    action.href = item.href;
-    action.querySelector('span').textContent = item.link;
-    notification.hidden = false;
-    notification.setAttribute('aria-hidden', 'false');
-    window.requestAnimationFrame(() => {
-      notification.classList.add('is-visible');
-    });
-    dismissTimer = window.setTimeout(dismissNotification, 6000);
-    cycleTimer = window.setTimeout(showNextNotification, 10000);
-  };
-
-  muteButton.addEventListener('click', muteNotifications);
-  dismissButton.addEventListener('click', dismissNotification);
-  resumeButton.addEventListener('click', () => {
-    resourceNotificationsMuted = false;
-    saveMutePreference(false);
-    content.hidden = false;
-    mutedState.hidden = true;
-    notification.classList.remove('is-muted');
-    notification.setAttribute('aria-label', 'More from Ecosynic');
-    showNextNotification();
-    muteButton.focus();
+  const phoneLinks = phoneWidget.querySelector('.quick-phone-links');
+  footerResources.querySelectorAll('a').forEach((sourceLink) => {
+    const link = document.createElement('a');
+    link.href = sourceLink.href;
+    link.className = 'quick-phone-link';
+    const label = document.createElement('span');
+    label.textContent = sourceLink.textContent.trim();
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↗';
+    link.append(label, arrow);
+    phoneLinks.append(link);
   });
+  document.body.append(phoneWidget);
 
-  if (resourceNotificationsMuted) {
-    content.hidden = true;
-    mutedState.hidden = false;
-    notification.classList.add('is-muted');
-    notification.setAttribute('aria-label', 'Discovery notifications muted');
-    notification.hidden = false;
-    notification.setAttribute('aria-hidden', 'false');
-    window.requestAnimationFrame(() => notification.classList.add('is-visible'));
-  } else {
-    cycleTimer = window.setTimeout(showNextNotification, 10000);
+  const phoneCloseButton = phoneWidget.querySelector('.quick-phone-close');
+  let phoneDismissedThisSession = false;
+  let phoneRevealDelay = 10_000;
+  try {
+    phoneDismissedThisSession = sessionStorage.getItem('ecosynic-quick-links-dismissed') === 'true';
+    let siteVisitStartedAt = Number(sessionStorage.getItem('ecosynic-quick-links-visit-start'));
+    if (!siteVisitStartedAt) {
+      siteVisitStartedAt = Date.now();
+      sessionStorage.setItem('ecosynic-quick-links-visit-start', String(siteVisitStartedAt));
+    }
+    phoneRevealDelay = Math.max(0, 10_000 - (Date.now() - siteVisitStartedAt));
+  } catch {
+    phoneDismissedThisSession = false;
   }
+  let phoneRevealTimer;
+  if (!phoneDismissedThisSession) {
+    phoneRevealTimer = window.setTimeout(() => {
+      phoneWidget.hidden = false;
+      window.requestAnimationFrame(() => phoneWidget.classList.add('is-visible'));
+    }, phoneRevealDelay);
+  }
+  phoneCloseButton.addEventListener('click', () => {
+    phoneDismissedThisSession = true;
+    window.clearTimeout(phoneRevealTimer);
+    try {
+      sessionStorage.setItem('ecosynic-quick-links-dismissed', 'true');
+    } catch {
+      // The panel still closes for this page when session storage is unavailable.
+    }
+    phoneWidget.classList.remove('is-visible');
+    window.setTimeout(() => {
+      phoneWidget.hidden = true;
+      if (phoneWidget.contains(document.activeElement)) {
+        document.querySelector('.floating-social-toggle, .accessibility-toggle')?.focus();
+      }
+    }, 550);
+  });
 }
 
 if (primaryNav) {
