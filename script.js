@@ -1,6 +1,129 @@
 const menuToggle = document.querySelector('.menu-toggle');
 const primaryNav = document.querySelector('.primary-nav');
 
+const mainContent = document.querySelector('main');
+if (mainContent) {
+  if (!mainContent.id) mainContent.id = 'main-content';
+  if (!mainContent.hasAttribute('tabindex')) mainContent.tabIndex = -1;
+  const skipLink = document.createElement('a');
+  skipLink.className = 'accessibility-skip-link';
+  skipLink.href = `#${mainContent.id}`;
+  skipLink.textContent = 'Skip to main content';
+  document.body.prepend(skipLink);
+}
+
+const accessibilityPreferencesKey = 'ecosynic-accessibility-preferences';
+const accessibilityDefaults = { textSize: 0, highContrast: false, underlineLinks: false, reducedMotion: false };
+let accessibilityPreferences = { ...accessibilityDefaults };
+try {
+  const savedPreferences = JSON.parse(localStorage.getItem(accessibilityPreferencesKey) || 'null');
+  if (savedPreferences && typeof savedPreferences === 'object') {
+    accessibilityPreferences = {
+      textSize: [0, 1, 2].includes(savedPreferences.textSize) ? savedPreferences.textSize : 0,
+      highContrast: savedPreferences.highContrast === true,
+      underlineLinks: savedPreferences.underlineLinks === true,
+      reducedMotion: savedPreferences.reducedMotion === true,
+    };
+  }
+} catch {
+  accessibilityPreferences = { ...accessibilityDefaults };
+}
+
+const accessibilityWidget = document.createElement('div');
+accessibilityWidget.className = 'accessibility-widget';
+accessibilityWidget.innerHTML = `
+  <section class="accessibility-panel" id="accessibility-panel" aria-labelledby="accessibility-title" hidden>
+    <div class="accessibility-panel-heading">
+      <h2 id="accessibility-title" tabindex="-1">Accessibility settings</h2>
+      <button class="accessibility-close" type="button" aria-label="Close accessibility settings">×</button>
+    </div>
+    <div class="accessibility-text-controls" role="group" aria-label="Text size">
+      <button type="button" data-accessibility-action="smaller-text" aria-label="Decrease text size">A−</button>
+      <span class="accessibility-text-size" aria-live="polite"></span>
+      <button type="button" data-accessibility-action="larger-text" aria-label="Increase text size">A+</button>
+    </div>
+    <button class="accessibility-setting" type="button" data-accessibility-setting="highContrast" aria-pressed="false">High contrast</button>
+    <button class="accessibility-setting" type="button" data-accessibility-setting="underlineLinks" aria-pressed="false">Underline links</button>
+    <button class="accessibility-setting" type="button" data-accessibility-setting="reducedMotion" aria-pressed="false">Reduce motion</button>
+    <button class="accessibility-reset" type="button" data-accessibility-action="reset">Reset settings</button>
+    <p class="accessibility-status" role="status" aria-live="polite"></p>
+  </section>
+  <button class="accessibility-toggle" type="button" aria-expanded="false" aria-controls="accessibility-panel">
+    <span aria-hidden="true">◉</span> Accessibility
+  </button>
+`;
+document.body.append(accessibilityWidget);
+
+const accessibilityToggle = accessibilityWidget.querySelector('.accessibility-toggle');
+const accessibilityPanel = accessibilityWidget.querySelector('.accessibility-panel');
+const accessibilityTitle = accessibilityWidget.querySelector('#accessibility-title');
+const accessibilityStatus = accessibilityWidget.querySelector('.accessibility-status');
+const textSizeStatus = accessibilityWidget.querySelector('.accessibility-text-size');
+const smallerTextButton = accessibilityWidget.querySelector('[data-accessibility-action="smaller-text"]');
+const largerTextButton = accessibilityWidget.querySelector('[data-accessibility-action="larger-text"]');
+
+function applyAccessibilityPreferences(announce = false) {
+  const root = document.documentElement;
+  root.dataset.accessibilityText = ['normal', 'large', 'larger'][accessibilityPreferences.textSize];
+  root.dataset.accessibilityContrast = accessibilityPreferences.highContrast ? 'high' : 'normal';
+  root.dataset.accessibilityLinks = accessibilityPreferences.underlineLinks ? 'underlined' : 'normal';
+  root.dataset.accessibilityMotion = accessibilityPreferences.reducedMotion ? 'reduced' : 'normal';
+  textSizeStatus.textContent = `${100 + accessibilityPreferences.textSize * 10}%`;
+  smallerTextButton.disabled = accessibilityPreferences.textSize === 0;
+  largerTextButton.disabled = accessibilityPreferences.textSize === 2;
+  accessibilityWidget.querySelectorAll('[data-accessibility-setting]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(accessibilityPreferences[button.dataset.accessibilitySetting]));
+  });
+  try {
+    localStorage.setItem(accessibilityPreferencesKey, JSON.stringify(accessibilityPreferences));
+  } catch {
+    // The current page still applies preferences when storage is unavailable.
+  }
+  window.dispatchEvent(new Event('ecosynic-accessibility-change'));
+  if (announce) accessibilityStatus.textContent = 'Accessibility settings updated.';
+}
+
+applyAccessibilityPreferences();
+
+function closeAccessibilityPanel(returnFocus = true) {
+  accessibilityPanel.hidden = true;
+  accessibilityToggle.setAttribute('aria-expanded', 'false');
+  if (returnFocus) accessibilityToggle.focus();
+}
+
+accessibilityToggle.addEventListener('click', () => {
+  const opening = accessibilityToggle.getAttribute('aria-expanded') !== 'true';
+  accessibilityToggle.setAttribute('aria-expanded', String(opening));
+  accessibilityPanel.hidden = !opening;
+  if (opening) accessibilityTitle.focus();
+});
+
+accessibilityWidget.querySelector('.accessibility-close').addEventListener('click', () => closeAccessibilityPanel());
+accessibilityWidget.addEventListener('click', (event) => {
+  const action = event.target.closest('[data-accessibility-action]');
+  if (action?.dataset.accessibilityAction === 'smaller-text') {
+    accessibilityPreferences.textSize = Math.max(0, accessibilityPreferences.textSize - 1);
+    applyAccessibilityPreferences(true);
+  } else if (action?.dataset.accessibilityAction === 'larger-text') {
+    accessibilityPreferences.textSize = Math.min(2, accessibilityPreferences.textSize + 1);
+    applyAccessibilityPreferences(true);
+  } else if (action?.dataset.accessibilityAction === 'reset') {
+    accessibilityPreferences = { ...accessibilityDefaults };
+    applyAccessibilityPreferences(true);
+  }
+
+  const setting = event.target.closest('[data-accessibility-setting]');
+  if (setting) {
+    const preference = setting.dataset.accessibilitySetting;
+    accessibilityPreferences[preference] = !accessibilityPreferences[preference];
+    applyAccessibilityPreferences(true);
+  }
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !accessibilityPanel.hidden) closeAccessibilityPanel();
+});
+
 if (primaryNav && !primaryNav.querySelector('a[href="staff.html"]')) {
   const staffLink = document.createElement('a');
   staffLink.href = 'staff.html';
@@ -285,20 +408,22 @@ if (siteHeader) {
   });
 }
 
-menuToggle.addEventListener('click', () => {
-  const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
-  menuToggle.setAttribute('aria-expanded', String(!isOpen));
-  menuToggle.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
-  primaryNav.classList.toggle('is-open', !isOpen);
-});
-
-primaryNav.querySelectorAll('a').forEach((link) => {
-  link.addEventListener('click', () => {
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'Open navigation');
-    primaryNav.classList.remove('is-open');
+if (menuToggle && primaryNav) {
+  menuToggle.addEventListener('click', () => {
+    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+    menuToggle.setAttribute('aria-expanded', String(!isOpen));
+    menuToggle.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
+    primaryNav.classList.toggle('is-open', !isOpen);
   });
-});
+
+  primaryNav.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Open navigation');
+      primaryNav.classList.remove('is-open');
+    });
+  });
+}
 
 document.querySelectorAll('.filter-button').forEach((button) => {
   button.addEventListener('click', () => {
@@ -318,6 +443,7 @@ const heroSlides = Array.from(document.querySelectorAll('.hero-slide'));
 const heroSliderIndex = document.querySelector('#hero-slider-index');
 if (heroSlides.length) {
   let activeIndex = 0;
+  let heroSlideTimer;
   const setActiveSlide = (index) => {
     activeIndex = index;
     heroSlides.forEach((slide, slideIndex) => {
@@ -327,9 +453,16 @@ if (heroSlides.length) {
       heroSliderIndex.textContent = `${String(index + 1).padStart(2, '0')} / ${String(heroSlides.length).padStart(2, '0')}`;
     }
   };
-  setInterval(() => {
-    setActiveSlide((activeIndex + 1) % heroSlides.length);
-  }, 3000);
+  const updateHeroRotation = () => {
+    window.clearInterval(heroSlideTimer);
+    if (document.documentElement.dataset.accessibilityMotion === 'reduced'
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    heroSlideTimer = window.setInterval(() => {
+      setActiveSlide((activeIndex + 1) % heroSlides.length);
+    }, 3000);
+  };
+  updateHeroRotation();
+  window.addEventListener('ecosynic-accessibility-change', updateHeroRotation);
 }
 
 const galleryToggle = document.querySelector('.gallery-toggle');
