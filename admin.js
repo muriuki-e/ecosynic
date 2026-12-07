@@ -65,6 +65,12 @@ const newsletterAdminError = document.querySelector('#newsletter-admin-error');
 const newsletterCampaignForm = document.querySelector('#newsletter-campaign-form');
 const newsletterCampaignStatus = document.querySelector('#newsletter-campaign-status');
 const sendNewsletterButton = document.querySelector('#send-newsletter');
+const campaignImageInput = document.querySelector('#campaign-image');
+const campaignImagePreview = document.querySelector('#campaign-image-preview');
+const campaignImagePreviewImg = document.querySelector('#campaign-image-preview-img');
+const campaignImageAltInput = document.querySelector('#campaign-image-alt');
+const removeCampaignImageButton = document.querySelector('#remove-campaign-image');
+let campaignImagePreviewUrl = '';
 const inboxUnreadCount = document.querySelector('#inbox-unread-count');
 const inboxNavCount = document.querySelector('#inbox-nav-count');
 const inboxAdminError = document.querySelector('#inbox-admin-error');
@@ -1458,7 +1464,16 @@ function deleteArticle(article) {
 
 newsletterCampaignForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  const campaign = Object.fromEntries(new FormData(newsletterCampaignForm));
+  const campaign = {
+    subject: newsletterCampaignForm.elements.subject.value,
+    message: newsletterCampaignForm.elements.message.value,
+    imageAlt: campaignImageAltInput.value,
+    imageFile: campaignImageInput.files[0] || null,
+  };
+  if (!campaign.message.trim() && !campaign.imageFile) {
+    newsletterCampaignStatus.textContent = 'Enter a message or attach an image.';
+    return;
+  }
   if (!subscribers.some((subscriber) => subscriber.status === 'active')) {
     newsletterCampaignStatus.textContent = 'There are no active subscribers to email.';
     return;
@@ -1466,11 +1481,40 @@ newsletterCampaignForm.addEventListener('submit', (event) => {
   newsletterCampaignStatus.textContent = '';
   requestConfirmation({
     title: 'Send this newsletter?',
-    message: `Send “${campaign.subject}” to all ${subscribers.filter((subscriber) => subscriber.status === 'active').length} active subscribers and publish it to the Ecosynic Africa Facebook Page?`,
+    message: `Send “${campaign.subject}” to all ${subscribers.filter((subscriber) => subscriber.status === 'active').length} active subscribers${campaign.imageFile ? ' with the attached image' : ''} and publish the text to the Ecosynic Africa Facebook Page?`,
     confirmLabel: 'Send newsletter',
     run: () => sendNewsletter(campaign),
   });
 });
+
+function clearCampaignImage() {
+  campaignImageInput.value = '';
+  campaignImageAltInput.value = '';
+  if (campaignImagePreviewUrl) URL.revokeObjectURL(campaignImagePreviewUrl);
+  campaignImagePreviewUrl = '';
+  campaignImagePreviewImg.removeAttribute('src');
+  campaignImagePreview.hidden = true;
+}
+
+campaignImageInput.addEventListener('change', () => {
+  const file = campaignImageInput.files[0];
+  if (!file) {
+    clearCampaignImage();
+    return;
+  }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3_000_000) {
+    newsletterCampaignStatus.textContent = 'Choose a JPEG, PNG or WebP image up to 3 MB.';
+    clearCampaignImage();
+    return;
+  }
+  newsletterCampaignStatus.textContent = '';
+  if (campaignImagePreviewUrl) URL.revokeObjectURL(campaignImagePreviewUrl);
+  campaignImagePreviewUrl = URL.createObjectURL(file);
+  campaignImagePreviewImg.src = campaignImagePreviewUrl;
+  campaignImagePreview.hidden = false;
+});
+
+removeCampaignImageButton.addEventListener('click', clearCampaignImage);
 
 async function loadInbox() {
   inboxAdminError.textContent = '';
@@ -1775,10 +1819,28 @@ async function sendNewsletter(campaign) {
   sendNewsletterButton.disabled = true;
   newsletterCampaignStatus.textContent = 'Sending emails and publishing to Facebook...';
   try {
+    let image = null;
+    if (campaign.imageFile) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.addEventListener('load', () => resolve(reader.result));
+        reader.addEventListener('error', () => reject(new Error('Could not read the selected newsletter image.')));
+        reader.readAsDataURL(campaign.imageFile);
+      });
+      image = {
+        contentType: campaign.imageFile.type,
+        data: dataUrl.split(',', 2)[1],
+        alt: campaign.imageAlt,
+      };
+    }
     const result = await api('/api/newsletter?action=admin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(campaign),
+      body: JSON.stringify({
+        subject: campaign.subject,
+        message: campaign.message,
+        image,
+      }),
     });
     newsletterCampaignStatus.textContent = result.message;
     showToast(result.message);

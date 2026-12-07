@@ -294,12 +294,22 @@
             <div class="newsletter-compose-icon" aria-hidden="true">✳</div>
             <p class="admin-dialog-kicker">A NOTE FROM ECOSYNIC</p>
             <h3>Compose a newsletter</h3>
-            <p class="newsletter-compose-lede">Your message goes separately to every active subscriber with an Ecosynic-branded image header and readable email text. It is also posted to the Ecosynic Africa Facebook Page. Addresses stay private, and each email includes an unsubscribe link.</p>
+            <p class="newsletter-compose-lede">Send text, an image, or both to every active subscriber. Text is also posted to the Ecosynic Africa Facebook Page; uploaded images are included in email only. Addresses stay private, and each email includes an unsubscribe link.</p>
             <label for="campaign-subject">Subject
               <input id="campaign-subject" name="subject" maxlength="150" placeholder="A clear, welcoming subject" required>
             </label>
             <label for="campaign-message">Your message
-              <textarea id="campaign-message" name="message" rows="6" maxlength="10000" placeholder="Share the latest from the field..." required></textarea>
+              <textarea id="campaign-message" name="message" rows="6" maxlength="10000" placeholder="Share the latest from the field..."></textarea>
+            </label>
+            <label for="campaign-image">Attach an image <span>(optional, JPEG, PNG or WebP; up to 3 MB)</span>
+              <input id="campaign-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <div class="newsletter-image-preview" id="campaign-image-preview" hidden>
+              <img id="campaign-image-preview-img" alt="Newsletter image preview">
+              <button class="admin-button-secondary" id="remove-campaign-image" type="button">Remove image</button>
+            </div>
+            <label for="campaign-image-alt">Image description <span>(optional, for accessibility)</span>
+              <input id="campaign-image-alt" name="imageAlt" maxlength="200" placeholder="Describe the image">
             </label>
             <div class="newsletter-compose-footer">
               <p class="newsletter-campaign-status" id="newsletter-campaign-status" role="status" aria-live="polite"></p>

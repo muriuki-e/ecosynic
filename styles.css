@@ -5282,6 +5282,26 @@ html[data-theme="dark"] .newsletter-subscriber-state.is-unsubscribed {
   min-height: 112px;
   line-height: 1.55;
 }
+.newsletter-image-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.newsletter-image-preview[hidden] {
+  display: none;
+}
+.newsletter-image-preview img {
+  width: min(100%, 220px);
+  max-height: 180px;
+  border: 1px solid #dce1d8;
+  border-radius: 6px;
+  object-fit: contain;
+}
+.newsletter-image-preview .admin-button-secondary {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 11px;
+}
 .newsletter-compose-footer {
   margin-top: 2px;
   display: grid;
