@@ -23,23 +23,6 @@
     return articles.filter((article) => article.type === 'event' && article.status === activeFilter);
   }
 
-  function youtubeVideoId(value) {
-    if (typeof value !== 'string' || !value) return '';
-    try {
-      const url = new URL(value);
-      if (!['https:', 'http:'].includes(url.protocol)) return '';
-      const host = url.hostname.toLowerCase().replace(/^www\./, '');
-      const id = host === 'youtu.be'
-        ? url.pathname.split('/').filter(Boolean)[0]
-        : host === 'youtube.com' || host === 'm.youtube.com'
-          ? url.pathname === '/watch' ? url.searchParams.get('v') : url.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})\/?$/)?.[1]
-          : '';
-      return /^[A-Za-z0-9_-]{11}$/.test(id || '') ? id : '';
-    } catch {
-      return '';
-    }
-  }
-
   function renderArticles() {
     const entries = sortedArticles(visibleArticles());
     list.replaceChildren();
@@ -56,7 +39,6 @@
 
     entries.forEach((article) => {
       const card = document.createElement('article');
-      const videoId = article.type === 'event' ? youtubeVideoId(article.videoUrl) : '';
       card.className = 'article-card';
       const metadata = document.createElement('div');
       metadata.className = 'article-card-meta';
@@ -84,27 +66,11 @@
       } else {
         card.append(metadata, title, summary);
       }
-      if (videoId) {
-        const video = document.createElement('div');
-        video.className = 'article-video';
-        const player = document.createElement('iframe');
-        player.src = `https://www.youtube-nocookie.com/embed/${videoId}`;
-        player.title = `YouTube video: ${article.title}`;
-        player.loading = 'lazy';
-        player.referrerPolicy = 'strict-origin-when-cross-origin';
-        player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-        player.allowFullscreen = true;
-        video.append(player);
-        card.append(video);
-      }
-      const details = document.createElement('details');
-      details.className = 'article-card-details';
-      const toggle = document.createElement('summary');
-      toggle.textContent = 'Read more';
-      const content = document.createElement('p');
-      content.textContent = article.content;
-      details.append(toggle, content);
-      card.append(details);
+      const readMore = document.createElement('a');
+      readMore.className = 'article-read-more';
+      readMore.href = `/article?id=${encodeURIComponent(article.id)}`;
+      readMore.textContent = 'Read more';
+      card.append(readMore);
       list.append(card);
     });
   }
