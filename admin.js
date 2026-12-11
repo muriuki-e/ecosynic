@@ -1926,10 +1926,10 @@ async function loadFarmerRecipients() {
     populateFarmerRegionSelects();
     renderFarmerRecipients();
     farmerSmsScheduleStatus.textContent = result.smsConfigured && result.scheduleConfigured
-      ? 'SMS and automatic scheduling are configured. Advisories run at 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.'
+      ? 'SMS is ready. Automatic messages go out at 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.'
       : result.smsConfigured
-        ? 'Manual SMS is configured. Set CRON_SECRET in Vercel to enable automatic advisories. Schedule: 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.'
-        : 'Automatic and manual SMS are paused until Africa’s Talking credentials are configured. Schedule: 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.';
+        ? 'Manual SMS is ready. Add CRON_SECRET in Vercel to turn on automatic messages. They go out at 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.'
+        : 'Add Africa’s Talking credentials to enable SMS. Automatic messages are scheduled for 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.';
     sendFarmerSmsButton.disabled = !result.smsConfigured || result.activeCount === 0;
   } catch (error) {
     farmerSmsCount.textContent = '—';

@@ -8650,3 +8650,333 @@ html[data-accessibility-contrast="high"] body .accessibility-panel button[aria-p
   color: #000 !important;
   background: #ff0 !important;
 }
+
+.farmer-sms-admin.admin-panel {
+  position: relative;
+  overflow: hidden;
+  margin-top: 32px;
+  padding: clamp(16px, 2.4vw, 28px);
+  border: 1px solid #dfe7d9;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 2% 2%, rgba(216, 238, 112, .14), transparent 23rem),
+    linear-gradient(145deg, #f8faf5, #eef3eb);
+  box-shadow: 0 18px 48px rgba(31, 46, 34, .08);
+}
+.farmer-sms-admin .newsletter-admin-heading {
+  margin: 0 0 17px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 0;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 90% 15%, rgba(216, 238, 112, .22), transparent 16rem),
+    linear-gradient(120deg, #203b2c, #3b5940);
+  box-shadow: 0 12px 30px rgba(29, 44, 34, .14);
+}
+.farmer-sms-admin .newsletter-admin-heading .admin-dialog-kicker {
+  color: #d8ee70;
+  letter-spacing: .13em;
+}
+.farmer-sms-admin .newsletter-admin-heading h2 {
+  color: #fff;
+  font-size: clamp(26px, 3.2vw, 36px);
+}
+.farmer-sms-admin .newsletter-admin-heading .admin-lede {
+  max-width: 650px;
+  margin-top: 10px;
+  color: #e0e9dc;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.farmer-sms-admin .newsletter-count-card {
+  min-width: 145px;
+  padding: 15px 18px;
+  border: 1px solid rgba(216, 238, 112, .45);
+  border-radius: 11px;
+  background: #e9f2d9;
+  text-align: center;
+}
+.farmer-sms-admin .newsletter-count-card strong {
+  color: #263d2b;
+  font-size: 29px;
+}
+.farmer-sms-admin .newsletter-count-card span {
+  color: #53694a;
+}
+.farmer-sms-schedule-card {
+  margin: 0 0 20px;
+  padding: 14px 17px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid #dce6d5;
+  border-radius: 11px;
+  color: #354a36;
+  background: rgba(255, 255, 255, .76);
+}
+.farmer-sms-schedule-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #39533a;
+  background: #e8f0dd;
+}
+.farmer-sms-schedule-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.farmer-sms-schedule-card p {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.farmer-sms-admin .newsletter-workspace {
+  grid-template-columns: minmax(290px, .9fr) minmax(0, 1.1fr);
+  gap: 18px;
+}
+.farmer-sms-admin .newsletter-audience-card,
+.farmer-sms-admin #farmer-sms-campaign-form {
+  padding: clamp(17px, 2.1vw, 24px);
+  border: 1px solid #dfe6dc;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(31, 46, 34, .055);
+}
+.farmer-sms-admin .newsletter-card-heading {
+  margin-bottom: 17px;
+}
+.farmer-sms-admin .newsletter-card-heading h3 {
+  color: #26392b;
+  font-size: 17px;
+}
+.farmer-sms-admin .newsletter-card-heading p {
+  max-width: 260px;
+  font-size: 12px;
+}
+.farmer-sms-admin #farmer-recipient-form {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 17px;
+  gap: 13px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.farmer-sms-admin .newsletter-campaign-form label {
+  color: #344137;
+  font-size: 12px;
+}
+.farmer-sms-admin .newsletter-campaign-form input,
+.farmer-sms-admin .newsletter-campaign-form select,
+.farmer-sms-admin .newsletter-campaign-form textarea {
+  border: 1px solid #d5dfd2;
+  border-radius: 7px;
+  color: #263526;
+  background: #fbfcfa;
+  font-size: 13px;
+}
+.farmer-sms-admin .newsletter-campaign-form input:focus-visible,
+.farmer-sms-admin .newsletter-campaign-form select:focus-visible,
+.farmer-sms-admin .newsletter-campaign-form textarea:focus-visible {
+  outline: 2px solid #688151;
+  outline-offset: 2px;
+  border-color: #688151;
+}
+.farmer-sms-admin .farmer-consent-confirm {
+  color: #596451 !important;
+  font-size: 11px !important;
+}
+.farmer-sms-admin #farmer-recipient-form > .admin-button {
+  min-height: 42px;
+  justify-self: start;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.farmer-sms-admin .newsletter-subscriber-list {
+  max-height: 300px;
+  border-color: #e2e8de;
+}
+.farmer-sms-admin .farmer-recipient-row {
+  padding-inline: 9px;
+  transition: background .18s ease;
+}
+.farmer-sms-admin .farmer-recipient-row:hover {
+  background: #f5f8f2;
+}
+.farmer-sms-admin .farmer-recipient-row strong {
+  color: #26392b;
+  font-size: 13px;
+}
+.farmer-sms-admin .farmer-recipient-row > div span {
+  font-size: 11px;
+}
+.farmer-sms-admin #farmer-sms-campaign-form {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  gap: 12px;
+  border-color: #d8e2d4;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(216, 238, 112, .13), transparent 17rem),
+    #fff;
+}
+.farmer-sms-admin .newsletter-compose-icon {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #dce7d3;
+  color: #36553a;
+  background: #eff5e9;
+  font-size: 19px;
+}
+.farmer-sms-admin #farmer-sms-campaign-form h3 {
+  margin: -4px 0 0;
+  color: #26392b;
+  font-size: 22px;
+}
+.farmer-sms-admin .newsletter-compose-lede {
+  margin: -3px 0 3px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.farmer-sms-admin .farmer-sms-draft-button {
+  min-height: 40px;
+  justify-self: start;
+  border-color: #8ca17c;
+  border-radius: 7px;
+  color: #344b36;
+  background: #f3f7ef;
+  font-size: 12px;
+  font-weight: 700;
+}
+.farmer-sms-admin .farmer-sms-draft-button:hover {
+  border-color: #526d48;
+  background: #eaf1e4;
+}
+.farmer-sms-admin #farmer-sms-message {
+  min-height: 165px;
+  padding: 13px 14px;
+  resize: vertical;
+  background: #fbfcfa;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.farmer-sms-message-help {
+  margin: -7px 0 0;
+  color: #697565;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.farmer-sms-admin .newsletter-compose-footer {
+  margin-top: 5px;
+  padding-top: 13px;
+  border-top: 1px solid #e6ebe2;
+}
+.farmer-sms-admin .newsletter-compose-footer .admin-button {
+  min-height: 44px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+html[data-theme="dark"] .farmer-sms-admin.admin-panel {
+  border-color: #384b38;
+  background:
+    radial-gradient(ellipse at 2% 2%, rgba(150, 178, 103, .1), transparent 23rem),
+    #19231b;
+}
+html[data-theme="dark"] .farmer-sms-admin .newsletter-admin-heading {
+  background:
+    radial-gradient(ellipse at 90% 15%, rgba(216, 238, 112, .14), transparent 16rem),
+    linear-gradient(120deg, #1a2a20, #2c4230);
+}
+html[data-theme="dark"] .farmer-sms-admin .newsletter-count-card {
+  border-color: #526447;
+  background: #30402e;
+}
+html[data-theme="dark"] .farmer-sms-admin .newsletter-count-card strong,
+html[data-theme="dark"] .farmer-sms-admin .newsletter-count-card span,
+html[data-theme="dark"] .farmer-sms-admin .newsletter-card-heading h3,
+html[data-theme="dark"] .farmer-sms-admin #farmer-sms-campaign-form h3,
+html[data-theme="dark"] .farmer-sms-admin .farmer-recipient-row strong {
+  color: #e7efdf;
+}
+html[data-theme="dark"] .farmer-sms-schedule-card,
+html[data-theme="dark"] .farmer-sms-admin .newsletter-audience-card,
+html[data-theme="dark"] .farmer-sms-admin #farmer-sms-campaign-form {
+  border-color: #384b38;
+  color: #dbe5d7;
+  background-color: #202b21;
+}
+html[data-theme="dark"] .farmer-sms-schedule-icon {
+  color: #dce8cf;
+  background: #33452f;
+}
+html[data-theme="dark"] .farmer-sms-admin .newsletter-campaign-form label,
+html[data-theme="dark"] .farmer-sms-admin .farmer-consent-confirm,
+html[data-theme="dark"] .farmer-sms-message-help {
+  color: #d0dacb !important;
+}
+html[data-theme="dark"] .farmer-sms-admin .newsletter-campaign-form input,
+html[data-theme="dark"] .farmer-sms-admin .newsletter-campaign-form select,
+html[data-theme="dark"] .farmer-sms-admin .newsletter-campaign-form textarea {
+  border-color: #485943;
+  color: #edf1e7;
+  background: #19231b;
+}
+html[data-theme="dark"] .farmer-sms-admin .farmer-sms-draft-button,
+html[data-theme="dark"] .farmer-sms-admin .farmer-recipient-row .admin-button-secondary {
+  border-color: #526447;
+  color: #e0e9d8;
+  background: #29382a;
+}
+html[data-theme="dark"] .farmer-sms-admin .farmer-recipient-row:hover {
+  background: #28372a;
+}
+@media (max-width: 760px) {
+  .farmer-sms-admin.admin-panel {
+    padding: 18px;
+  }
+  .farmer-sms-admin .newsletter-admin-heading {
+    align-items: flex-start;
+    padding: 22px;
+  }
+  .farmer-sms-admin .newsletter-workspace {
+    grid-template-columns: 1fr;
+  }
+  .farmer-sms-admin .newsletter-count-card {
+    width: auto;
+    min-width: 145px;
+    text-align: left;
+  }
+  .farmer-sms-admin #farmer-recipient-form > .admin-button,
+  .farmer-sms-admin .farmer-sms-draft-button,
+  .farmer-sms-admin .newsletter-compose-footer .admin-button {
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .farmer-sms-admin.admin-panel {
+    padding: 13px;
+    border-radius: 13px;
+  }
+  .farmer-sms-admin .newsletter-admin-heading {
+    padding: 19px;
+    border-radius: 10px;
+  }
+  .farmer-sms-admin .newsletter-audience-card,
+  .farmer-sms-admin #farmer-sms-campaign-form {
+    padding: 16px;
+  }
+  .farmer-sms-schedule-card {
+    align-items: flex-start;
+    padding: 12px;
+  }
+}

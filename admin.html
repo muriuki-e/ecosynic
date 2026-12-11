@@ -320,12 +320,12 @@
         </div>
       </section>
 
-      <section class="admin-panel newsletter-admin" id="farmer-sms-management" aria-labelledby="farmer-sms-title" hidden>
+      <section class="admin-panel newsletter-admin farmer-sms-admin" id="farmer-sms-management" aria-labelledby="farmer-sms-title" hidden>
         <div class="newsletter-admin-heading">
           <div>
             <p class="admin-dialog-kicker">WEATHER &amp; CLIMATE ADVISORIES</p>
             <h2 id="farmer-sms-title">Farmer SMS</h2>
-            <p class="admin-lede">Send forecast-informed farming and climate tips to Kenyan farmers who have explicitly agreed to receive them.</p>
+            <p class="admin-lede">Share local weather and climate guidance by text. Add farmers who have agreed to receive messages, then send a forecast draft or your own advice.</p>
           </div>
           <div class="newsletter-count-card">
             <strong id="farmer-sms-count">Loading...</strong>
@@ -333,7 +333,12 @@
           </div>
         </div>
         <p class="admin-error" id="farmer-sms-error" role="alert"></p>
-        <p class="admin-lede" id="farmer-sms-schedule-status" role="status" aria-live="polite">Automatic SMS are scheduled for 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.</p>
+        <div class="farmer-sms-schedule-card">
+          <span class="farmer-sms-schedule-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          </span>
+          <p id="farmer-sms-schedule-status" role="status" aria-live="polite">Automatic messages go out at 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.</p>
+        </div>
         <div class="newsletter-workspace">
           <section class="newsletter-audience-card" aria-labelledby="farmer-recipient-list-title">
             <div class="newsletter-card-heading">
@@ -352,7 +357,7 @@
               </label>
               <label class="farmer-consent-confirm">
                 <input id="farmer-consent-confirm" name="consentConfirmed" type="checkbox" required>
-                I confirm this farmer agreed to receive weather and climate SMS on Mondays and Fridays, except the final week of each month. They can reply STOP; standard SMS charges may apply.
+                I confirm this farmer has agreed to weather and climate SMS on Mondays and Fridays, except during the final week of each month. They can reply STOP at any time.
               </label>
               <button class="admin-button" id="add-farmer-recipient" type="submit">Add opted-in number</button>
             </form>
@@ -360,16 +365,17 @@
           </section>
           <form class="newsletter-campaign-form" id="farmer-sms-campaign-form">
             <div class="newsletter-compose-icon" aria-hidden="true">☁</div>
-            <p class="admin-dialog-kicker">WEATHER-BASED OR MANUAL</p>
-            <h3>Send an advisory</h3>
-            <p class="newsletter-compose-lede">Draft a message using the current seven-day forecast, or write your own climate or farming advice. You’ll review the audience and confirm before anything is sent.</p>
+            <p class="admin-dialog-kicker">FORECAST OR YOUR OWN MESSAGE</p>
+            <h3>Prepare an SMS</h3>
+            <p class="newsletter-compose-lede">Choose a location to draft a short forecast-based message, or write your own farming or climate advice. Review the audience and confirm before sending.</p>
             <label for="farmer-sms-audience">Audience
               <select id="farmer-sms-audience" name="regionId" required></select>
             </label>
-            <button class="admin-button-secondary" id="draft-farmer-advisory" type="button">Draft forecast advisory</button>
-            <label for="farmer-sms-message">SMS message <span>(up to 320 characters)</span>
+            <button class="admin-button-secondary farmer-sms-draft-button" id="draft-farmer-advisory" type="button">Create forecast draft <span aria-hidden="true">↗</span></button>
+            <label for="farmer-sms-message">Message to send <span>(up to 320 characters)</span>
               <textarea id="farmer-sms-message" name="message" rows="6" maxlength="320" placeholder="Share a practical farming or climate tip..." required></textarea>
             </label>
+            <p class="farmer-sms-message-help">Forecast drafts use simple language. Review and edit the message before sending.</p>
             <div class="newsletter-compose-footer">
               <p class="newsletter-campaign-status" id="farmer-sms-send-status" role="status" aria-live="polite"></p>
               <button class="admin-button" id="send-farmer-sms" type="submit" disabled>Review &amp; send SMS <span aria-hidden="true">↗</span></button>

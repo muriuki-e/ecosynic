@@ -42,7 +42,7 @@ test('uses Nairobi calendar dates for the scheduled check', () => {
   assert.equal(getNairobiDate(new Date('2026-07-05T22:00:00.000Z')), '2026-07-06');
 });
 
-test('forecast SMS includes weather, practical climate advice and opt-out instructions', () => {
+test('forecast SMS gives clear weather and climate advice without excess punctuation', () => {
   const message = formatForecastAdvisory({
     region: 'Meru, Kenya',
     daily: [
@@ -51,10 +51,22 @@ test('forecast SMS includes weather, practical climate advice and opt-out instru
     ],
   });
   assert.match(message, /Meru, Kenya/);
-  assert.match(message, /16mm rain/);
-  assert.match(message, /Wet spell/);
-  assert.match(message, /Heat risk/);
+  assert.match(message, /about 16 mm of rain/);
+  assert.match(message, /Clear drains and protect young crops/);
+  assert.match(message, /work in cooler hours and drink water/);
   assert.match(message, /Reply STOP to opt out/);
+  assert.doesNotMatch(message, /:/);
+  assert.ok(message.length <= 320);
+});
+
+test('dry forecast draft stays concise and gives a clear water-saving action', () => {
+  const message = formatForecastAdvisory({
+    region: 'Nairobi, Kenya',
+    daily: [{ precipitation: 0, precipitationProbability: 5, high: 28 }],
+  });
+  assert.match(message, /Little rain is expected\. Mulch crops and use water carefully\./);
+  assert.match(message, /Protect soil with plant cover and use water wisely\./);
+  assert.doesNotMatch(message, /:/);
   assert.ok(message.length <= 320);
 });
 
