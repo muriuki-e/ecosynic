@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const {
   createFarmerAdvisoryHandlers,
   formatForecastAdvisory,
@@ -50,6 +51,7 @@ test('forecast SMS gives clear weather and climate advice without excess punctua
       { precipitation: 4, precipitationProbability: 30, high: 29 },
     ],
   });
+
   assert.match(message, /Meru, Kenya/);
   assert.match(message, /about 16 mm of rain/);
   assert.match(message, /Clear drains and protect young crops/);
@@ -58,6 +60,40 @@ test('forecast SMS gives clear weather and climate advice without excess punctua
   assert.match(message, /Reply STOP to opt out/);
   assert.doesNotMatch(message.replace(/https:\/\/ecosynic\.or\.ke/, ''), /:/);
   assert.ok(message.length <= 320);
+});
+
+test('includes North Imenti in the Kenyan forecast locations', async () => {
+  const handlers = createFarmerAdvisoryHandlers({
+    getForecast: async () => ({ region: 'North Imenti Constituency, Meru County, Kenya', daily: [] }),
+    regions: {
+      meru: { name: 'Meru, Kenya' },
+      'north-imenti': { name: 'North Imenti Constituency, Meru County, Kenya' },
+    },
+  });
+  const previousSessionSecret = process.env.ADMIN_SESSION_SECRET;
+  process.env.ADMIN_SESSION_SECRET = 'test-session-secret';
+  const payload = Buffer.from(JSON.stringify({ expiresAt: Date.now() + 60_000 })).toString('base64url');
+  const signature = crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET).update(payload).digest('base64url');
+
+  try {
+    const response = createResponse();
+    await handlers.handleAdmin({
+      method: 'GET',
+      url: '/api/farmer-advisories',
+      headers: { host: 'localhost', cookie: `ecosynic_admin=${payload}.${signature}` },
+      socket: { remoteAddress: 'local' },
+    }, response);
+
+    assert.equal(response.status, 200);
+    const body = JSON.parse(response.body);
+    assert.deepEqual(body.regions, [
+      { id: 'meru', name: 'Meru, Kenya' },
+      { id: 'north-imenti', name: 'North Imenti Constituency, Meru County, Kenya' },
+    ]);
+  } finally {
+    if (previousSessionSecret === undefined) delete process.env.ADMIN_SESSION_SECRET;
+    else process.env.ADMIN_SESSION_SECRET = previousSessionSecret;
+  }
 });
 
 test('dry forecast draft stays concise and gives a clear water-saving action', () => {

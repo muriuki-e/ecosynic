@@ -25,6 +25,7 @@ const forecastCache = new Map();
 
 const regions = {
   meru: { name: 'Meru, Kenya', latitude: -0.047, longitude: 37.65 },
+  'north-imenti': { name: 'North Imenti Constituency, Meru County, Kenya', latitude: 0.085, longitude: 37.65 },
   nairobi: { name: 'Nairobi, Kenya', latitude: -1.286, longitude: 36.817 },
   kisumu: { name: 'Kisumu, Kenya', latitude: -0.102, longitude: 34.761 },
   eldoret: { name: 'Eldoret, Kenya', latitude: 0.514, longitude: 35.269 },
