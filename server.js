@@ -5,6 +5,7 @@ const { GoogleGenAI } = require('@google/genai');
 const nodemailer = require('nodemailer');
 const { createInquiry, handleAdmin, handleArticles, handleArticleImage, handleContent, handleContentImage, handleGallery, handleGalleryPhoto, handleInquiries, handleSiteStatus, handleTeam, handleTeamPhoto } = require('./lib/team-api');
 const { handleNewsletter, unsubscribe } = require('./lib/newsletter-api');
+const { createFarmerAdvisoryHandlers } = require('./lib/farmer-advisories');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 4173);
@@ -560,6 +561,19 @@ function serveStatic(url, response) {
 
 async function handleRequest(request, response) {
   const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
+  const farmerAdvisories = createFarmerAdvisoryHandlers({ getForecast, regions });
+  if (url.pathname === '/api/farmer-advisories') {
+    await farmerAdvisories.handleAdmin(request, response);
+    return;
+  }
+  if (url.pathname === '/api/farmer-advisories-cron') {
+    await farmerAdvisories.handleScheduled(request, response);
+    return;
+  }
+  if (url.pathname === '/api/farmer-advisories-inbound') {
+    await farmerAdvisories.handleInbound(request, response);
+    return;
+  }
   if (url.pathname === '/api/admin') {
     await handleAdmin(request, response);
     return;
@@ -631,7 +645,15 @@ async function handleRequest(request, response) {
   sendJson(response, 404, { error: 'Route not found.' });
 }
 
-module.exports = { handleAdvice, handleContact, handleForecast, handleNewsletter };
+module.exports = {
+  handleAdvice,
+  handleContact,
+  handleForecast,
+  handleNewsletter,
+  handleFarmerAdvisories: farmerAdvisories.handleAdmin,
+  handleScheduledFarmerAdvisories: farmerAdvisories.handleScheduled,
+  handleInboundFarmerSms: farmerAdvisories.handleInbound,
+};
 
 if (require.main === module) {
   loadLocalEnvironment();

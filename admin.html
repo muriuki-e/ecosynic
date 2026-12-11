@@ -47,6 +47,7 @@
     <a href="#content-management" data-admin-section="content-management">Website content</a>
     <a href="#site-controls" data-admin-section="site-controls">Site controls</a>
     <a href="#newsletter-management" data-admin-section="newsletter-management">Newsletter</a>
+    <a href="#farmer-sms-management" data-admin-section="farmer-sms-management">Farmer SMS</a>
     <button class="admin-check-nav-button" id="run-admin-checks" type="button">Test functions</button>
   </nav>
   <main class="admin-main">
@@ -314,6 +315,64 @@
             <div class="newsletter-compose-footer">
               <p class="newsletter-campaign-status" id="newsletter-campaign-status" role="status" aria-live="polite"></p>
               <button class="admin-button" id="send-newsletter" type="submit" disabled>Review &amp; send <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="admin-panel newsletter-admin" id="farmer-sms-management" aria-labelledby="farmer-sms-title" hidden>
+        <div class="newsletter-admin-heading">
+          <div>
+            <p class="admin-dialog-kicker">WEATHER &amp; CLIMATE ADVISORIES</p>
+            <h2 id="farmer-sms-title">Farmer SMS</h2>
+            <p class="admin-lede">Send forecast-informed farming and climate tips to Kenyan farmers who have explicitly agreed to receive them.</p>
+          </div>
+          <div class="newsletter-count-card">
+            <strong id="farmer-sms-count">Loading...</strong>
+            <span>active numbers</span>
+          </div>
+        </div>
+        <p class="admin-error" id="farmer-sms-error" role="alert"></p>
+        <p class="admin-lede" id="farmer-sms-schedule-status" role="status" aria-live="polite">Automatic SMS are scheduled for 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.</p>
+        <div class="newsletter-workspace">
+          <section class="newsletter-audience-card" aria-labelledby="farmer-recipient-list-title">
+            <div class="newsletter-card-heading">
+              <div>
+                <h3 id="farmer-recipient-list-title">Farmer numbers</h3>
+                <p>Add a number only after the farmer has agreed to receive SMS.</p>
+              </div>
+              <button class="admin-button-secondary" id="refresh-farmer-recipients" type="button" aria-label="Refresh farmer numbers">↻</button>
+            </div>
+            <form class="newsletter-campaign-form" id="farmer-recipient-form">
+              <label for="farmer-phone">Kenyan mobile number
+                <input id="farmer-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0712 345 678" required>
+              </label>
+              <label for="farmer-region">Forecast location
+                <select id="farmer-region" name="regionId" required></select>
+              </label>
+              <label class="farmer-consent-confirm">
+                <input id="farmer-consent-confirm" name="consentConfirmed" type="checkbox" required>
+                I confirm this farmer agreed to receive weather and climate SMS on Mondays and Fridays, except the final week of each month. They can reply STOP; standard SMS charges may apply.
+              </label>
+              <button class="admin-button" id="add-farmer-recipient" type="submit">Add opted-in number</button>
+            </form>
+            <div class="newsletter-subscriber-list" id="farmer-recipient-list" aria-live="polite"></div>
+          </section>
+          <form class="newsletter-campaign-form" id="farmer-sms-campaign-form">
+            <div class="newsletter-compose-icon" aria-hidden="true">☁</div>
+            <p class="admin-dialog-kicker">WEATHER-BASED OR MANUAL</p>
+            <h3>Send an advisory</h3>
+            <p class="newsletter-compose-lede">Draft a message using the current seven-day forecast, or write your own climate or farming advice. You’ll review the audience and confirm before anything is sent.</p>
+            <label for="farmer-sms-audience">Audience
+              <select id="farmer-sms-audience" name="regionId" required></select>
+            </label>
+            <button class="admin-button-secondary" id="draft-farmer-advisory" type="button">Draft forecast advisory</button>
+            <label for="farmer-sms-message">SMS message <span>(up to 320 characters)</span>
+              <textarea id="farmer-sms-message" name="message" rows="6" maxlength="320" placeholder="Share a practical farming or climate tip..." required></textarea>
+            </label>
+            <div class="newsletter-compose-footer">
+              <p class="newsletter-campaign-status" id="farmer-sms-send-status" role="status" aria-live="polite"></p>
+              <button class="admin-button" id="send-farmer-sms" type="submit" disabled>Review &amp; send SMS <span aria-hidden="true">↗</span></button>
             </div>
           </form>
         </div>

@@ -299,41 +299,13 @@ if (primaryNav) {
 }
 
 const siteHeader = document.querySelector('.site-header');
-const themeToggle = document.createElement('button');
-themeToggle.className = 'theme-toggle';
-themeToggle.type = 'button';
-themeToggle.setAttribute('aria-pressed', 'false');
-themeToggle.innerHTML = '<svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>';
-siteHeader?.append(themeToggle);
-
-if (siteHeader) {
-  let savedTheme;
-  try {
-    savedTheme = localStorage.getItem('ecosynic-theme');
-  } catch {
-    savedTheme = null;
-  }
-  const initialTheme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light';
-
-  const applyTheme = (theme, savePreference = false) => {
-    document.documentElement.dataset.theme = theme;
-    themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
-    themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    themeToggle.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
-    if (savePreference) {
-      try {
-        localStorage.setItem('ecosynic-theme', theme);
-      } catch {
-        // The current page still changes theme when storage is unavailable.
-      }
-    }
-  };
-
-  applyTheme(initialTheme);
-  themeToggle.addEventListener('click', () => {
-    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
-  });
-}
+const weatherShortcut = document.createElement('a');
+weatherShortcut.className = 'weather-shortcut';
+weatherShortcut.href = '/smart-agriculture#climate-advisor';
+weatherShortcut.setAttribute('aria-label', 'Weather forecast and farmer advisory');
+weatherShortcut.title = 'Weather forecast and farmer advisory';
+weatherShortcut.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="6.5" r="3.5"></circle><path d="M17.5 1v1.5m0 8V12m-5.5-5.5h1.5m8 0H23M13.6 4.1l1.1 1.1m5.6 5.6 1.1 1.1M7.5 19h11a3.5 3.5 0 0 0 .4-7 5.5 5.5 0 0 0-10.5-1.1A4.1 4.1 0 0 0 7.5 19Z"></path></svg><span class="weather-shortcut-label">Weather</span>';
+siteHeader?.append(weatherShortcut);
 
 if (menuToggle && primaryNav) {
   menuToggle.addEventListener('click', () => {

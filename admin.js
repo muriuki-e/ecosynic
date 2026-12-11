@@ -71,6 +71,21 @@ const campaignImagePreviewImg = document.querySelector('#campaign-image-preview-
 const campaignImageAltInput = document.querySelector('#campaign-image-alt');
 const removeCampaignImageButton = document.querySelector('#remove-campaign-image');
 let campaignImagePreviewUrl = '';
+const farmerSmsCount = document.querySelector('#farmer-sms-count');
+const farmerSmsError = document.querySelector('#farmer-sms-error');
+const farmerSmsScheduleStatus = document.querySelector('#farmer-sms-schedule-status');
+const farmerRecipientForm = document.querySelector('#farmer-recipient-form');
+const farmerPhoneInput = document.querySelector('#farmer-phone');
+const farmerRegionSelect = document.querySelector('#farmer-region');
+const farmerConsentConfirm = document.querySelector('#farmer-consent-confirm');
+const farmerRecipientList = document.querySelector('#farmer-recipient-list');
+const farmerSmsCampaignForm = document.querySelector('#farmer-sms-campaign-form');
+const farmerSmsAudience = document.querySelector('#farmer-sms-audience');
+const farmerSmsMessage = document.querySelector('#farmer-sms-message');
+const draftFarmerAdvisoryButton = document.querySelector('#draft-farmer-advisory');
+const farmerSmsSendStatus = document.querySelector('#farmer-sms-send-status');
+const sendFarmerSmsButton = document.querySelector('#send-farmer-sms');
+const refreshFarmerRecipientsButton = document.querySelector('#refresh-farmer-recipients');
 const inboxUnreadCount = document.querySelector('#inbox-unread-count');
 const inboxNavCount = document.querySelector('#inbox-nav-count');
 const inboxAdminError = document.querySelector('#inbox-admin-error');
@@ -120,6 +135,10 @@ const cancelArticleEditButton = document.querySelector('#cancel-article-edit');
 
 let profiles = [];
 let subscribers = [];
+let farmerRecipients = [];
+let farmerRegions = [];
+let farmerSmsConfigured = false;
+let farmerScheduleConfigured = false;
 let inboxMessages = [];
 let selectedInboxMessageId = null;
 let inboxFilter = 'all';
@@ -306,13 +325,14 @@ function showDashboard(storageReady) {
   storageNotice.hidden = storageReady;
   storageNotice.textContent = storageReady ? '' : 'Team profiles, gallery photos, inbox messages, newsletter data and website content need a Vercel Blob store. Create and connect one in your Vercel project Storage settings.';
   const requestedSection = location.hash.slice(1);
-  setAdminSection(['inbox-management', 'gallery-management', 'articles-management', 'content-management', 'site-controls', 'newsletter-management'].includes(requestedSection) ? requestedSection : 'inbox-management');
+  setAdminSection(['inbox-management', 'gallery-management', 'articles-management', 'content-management', 'site-controls', 'newsletter-management', 'farmer-sms-management'].includes(requestedSection) ? requestedSection : 'inbox-management');
   loadSiteAvailability();
   loadInbox();
   loadProfiles();
   loadGallery();
   loadArticles();
   loadSubscribers();
+  loadFarmerRecipients();
   loadSiteContent();
 }
 
@@ -1034,14 +1054,60 @@ logoutButton.addEventListener('click', async () => {
     subscriberList.replaceChildren();
     subscriberCount.textContent = 'Sign in to load subscribers.';
     sendNewsletterButton.disabled = true;
+    farmerRecipients = [];
+    farmerRecipientList.replaceChildren();
+    farmerSmsCount.textContent = 'Sign in to load farmer numbers.';
+    farmerSmsError.textContent = '';
+    farmerSmsSendStatus.textContent = '';
+    sendFarmerSmsButton.disabled = true;
   }
 });
 
 document.querySelector('#new-profile').addEventListener('click', () => openForm());
 document.querySelector('#cancel-profile').addEventListener('click', closeForm);
 document.querySelector('#refresh-subscribers').addEventListener('click', loadSubscribers);
+refreshFarmerRecipientsButton.addEventListener('click', loadFarmerRecipients);
 refreshInboxButton.addEventListener('click', loadInbox);
 markAllReadButton.addEventListener('click', markAllInboxMessagesRead);
+farmerRecipientForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const phone = farmerPhoneInput.value.trim();
+  requestConfirmation({
+    title: 'Add this opted-in farmer?',
+    message: `Add ${phone} to the recurring forecast and climate advisory list? Continue only if this farmer has agreed to receive SMS.`,
+    confirmLabel: 'Add farmer number',
+    run: addFarmerRecipient,
+  });
+});
+draftFarmerAdvisoryButton.addEventListener('click', draftFarmerAdvisory);
+farmerSmsCampaignForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const campaign = {
+    message: farmerSmsMessage.value.trim(),
+    regionId: farmerSmsAudience.value,
+  };
+  const recipientCount = farmerRecipients.filter((recipient) => (
+    recipient.active && (campaign.regionId === 'all' || recipient.regionId === campaign.regionId)
+  )).length;
+  if (!campaign.message) {
+    farmerSmsSendStatus.textContent = 'Enter a message or draft one from the weather forecast.';
+    return;
+  }
+  if (!farmerSmsConfigured) {
+    farmerSmsSendStatus.textContent = 'Configure Africa’s Talking credentials before sending SMS.';
+    return;
+  }
+  if (recipientCount === 0) {
+    farmerSmsSendStatus.textContent = 'There are no active farmer numbers in this audience.';
+    return;
+  }
+  requestConfirmation({
+    title: 'Send this farmer advisory?',
+    message: `Send this SMS to ${recipientCount} opted-in farmer number(s)? Standard SMS charges may apply. The message includes instructions to reply STOP.`,
+    confirmLabel: 'Send SMS',
+    run: () => sendFarmerSms(campaign, recipientCount),
+  });
+});
 inboxSearch.addEventListener('input', renderInboxMessages);
 inboxFilters.addEventListener('click', (event) => {
   const button = event.target.closest('button[data-inbox-filter]');
@@ -1813,6 +1879,183 @@ function renderSubscribers() {
     row.append(details, state);
     subscriberList.append(row);
   });
+}
+
+function populateFarmerRegionSelects() {
+  const selectedRecipientRegion = farmerRegionSelect.value || 'meru';
+  const selectedAudience = farmerSmsAudience.value || 'all';
+  farmerRegionSelect.replaceChildren();
+  farmerSmsAudience.replaceChildren();
+
+  farmerRegions.forEach((region) => {
+    const recipientOption = document.createElement('option');
+    recipientOption.value = region.id;
+    recipientOption.textContent = region.name;
+    farmerRegionSelect.append(recipientOption);
+
+    const audienceOption = document.createElement('option');
+    audienceOption.value = region.id;
+    audienceOption.textContent = region.name;
+    farmerSmsAudience.append(audienceOption);
+  });
+  if (!farmerRegions.some((region) => region.id === 'all')) {
+    const allOption = document.createElement('option');
+    allOption.value = 'all';
+    allOption.textContent = 'All active farmers';
+    farmerSmsAudience.prepend(allOption);
+  }
+  farmerRegionSelect.value = farmerRegions.some((region) => region.id === selectedRecipientRegion)
+    ? selectedRecipientRegion
+    : farmerRegions[0]?.id || '';
+  farmerSmsAudience.value = selectedAudience === 'all' || farmerRegions.some((region) => region.id === selectedAudience)
+    ? selectedAudience
+    : 'all';
+}
+
+async function loadFarmerRecipients() {
+  farmerSmsError.textContent = '';
+  farmerSmsCount.textContent = 'Loading...';
+  sendFarmerSmsButton.disabled = true;
+  try {
+    const result = await api('/api/farmer-advisories');
+    farmerRecipients = result.recipients;
+    farmerRegions = result.regions;
+    farmerSmsConfigured = result.smsConfigured;
+    farmerScheduleConfigured = result.scheduleConfigured;
+    farmerSmsCount.textContent = String(result.activeCount);
+    populateFarmerRegionSelects();
+    renderFarmerRecipients();
+    farmerSmsScheduleStatus.textContent = result.smsConfigured && result.scheduleConfigured
+      ? 'SMS and automatic scheduling are configured. Advisories run at 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.'
+      : result.smsConfigured
+        ? 'Manual SMS is configured. Set CRON_SECRET in Vercel to enable automatic advisories. Schedule: 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.'
+        : 'Automatic and manual SMS are paused until Africa’s Talking credentials are configured. Schedule: 9:00 a.m. East Africa Time on Mondays and Fridays, except during the final week of each month.';
+    sendFarmerSmsButton.disabled = !result.smsConfigured || result.activeCount === 0;
+  } catch (error) {
+    farmerSmsCount.textContent = '—';
+    farmerSmsError.textContent = error.message;
+    farmerRecipientList.replaceChildren();
+  }
+}
+
+function renderFarmerRecipients() {
+  farmerRecipientList.replaceChildren();
+  if (!farmerRecipients.length) {
+    const empty = document.createElement('p');
+    empty.className = 'admin-empty';
+    empty.textContent = 'No farmer numbers added yet.';
+    farmerRecipientList.append(empty);
+    return;
+  }
+  farmerRecipients.forEach((recipient) => {
+    const row = document.createElement('div');
+    row.className = 'newsletter-subscriber-row farmer-recipient-row';
+    const details = document.createElement('div');
+    const phone = document.createElement('strong');
+    phone.textContent = recipient.phone;
+    const region = document.createElement('span');
+    region.textContent = farmerRegions.find((item) => item.id === recipient.regionId)?.name || recipient.regionId;
+    details.append(phone, region);
+    row.append(details);
+    if (recipient.active) {
+      const removeButton = document.createElement('button');
+      removeButton.type = 'button';
+      removeButton.className = 'admin-button-secondary';
+      removeButton.textContent = 'Remove';
+      removeButton.addEventListener('click', () => {
+        requestConfirmation({
+          title: 'Remove this farmer number?',
+          message: `Stop sending future advisories to ${recipient.phone}?`,
+          confirmLabel: 'Remove number',
+          run: async () => {
+            try {
+              await api('/api/farmer-advisories', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'deactivate', id: recipient.id }),
+              });
+              await loadFarmerRecipients();
+              showToast('Farmer number removed from future SMS sends.');
+            } catch (error) {
+              farmerSmsError.textContent = error.message;
+            }
+          },
+        });
+      });
+      row.append(removeButton);
+    } else {
+      const state = document.createElement('span');
+      state.className = 'newsletter-subscriber-state is-unsubscribed';
+      state.textContent = 'Opted out';
+      row.append(state);
+    }
+    farmerRecipientList.append(row);
+  });
+}
+
+async function addFarmerRecipient() {
+  const button = document.querySelector('#add-farmer-recipient');
+  button.disabled = true;
+  farmerSmsError.textContent = '';
+  try {
+    const result = await api('/api/farmer-advisories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'add',
+        phone: farmerPhoneInput.value,
+        regionId: farmerRegionSelect.value,
+        consentConfirmed: farmerConsentConfirm.checked,
+      }),
+    });
+    farmerRecipientForm.reset();
+    await loadFarmerRecipients();
+    showToast(result.message);
+  } catch (error) {
+    farmerSmsError.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function draftFarmerAdvisory() {
+  if (farmerSmsAudience.value === 'all') {
+    farmerSmsSendStatus.textContent = 'Choose a specific forecast location before drafting a weather-based message.';
+    return;
+  }
+  draftFarmerAdvisoryButton.disabled = true;
+  farmerSmsSendStatus.textContent = 'Checking the latest forecast...';
+  try {
+    const result = await api('/api/farmer-advisories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'draft', regionId: farmerSmsAudience.value }),
+    });
+    farmerSmsMessage.value = result.message;
+    farmerSmsSendStatus.textContent = `Forecast advisory drafted (${result.message.length} characters). Review it before sending.`;
+  } catch (error) {
+    farmerSmsSendStatus.textContent = error.message;
+  } finally {
+    draftFarmerAdvisoryButton.disabled = false;
+  }
+}
+
+async function sendFarmerSms(campaign, recipientCount) {
+  sendFarmerSmsButton.disabled = true;
+  farmerSmsSendStatus.textContent = 'Sending SMS...';
+  try {
+    const result = await api('/api/farmer-advisories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'send', message: campaign.message, regionId: campaign.regionId }),
+    });
+    farmerSmsSendStatus.textContent = result.message;
+    showToast(result.message);
+    await loadFarmerRecipients();
+  } catch (error) {
+    farmerSmsSendStatus.textContent = error.message;
+    sendFarmerSmsButton.disabled = !farmerSmsConfigured || recipientCount === 0;
+  }
 }
 
 async function sendNewsletter(campaign) {

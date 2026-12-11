@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "cleanUrls": true,
+  "crons": [
+    { "path": "/api/farmer-advisories-cron", "schedule": "0 6 * * *" }
+  ],
   "redirects": [
     { "source": "/", "destination": "/home", "permanent": true }
   ],

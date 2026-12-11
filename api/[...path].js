@@ -12,7 +12,14 @@ const {
   handleTeamPhoto,
 } = require('../lib/team-api');
 const { handleNewsletter, unsubscribe } = require('../lib/newsletter-api');
-const { handleAdvice, handleContact, handleForecast } = require('../server');
+const {
+  handleAdvice,
+  handleContact,
+  handleForecast,
+  handleFarmerAdvisories,
+  handleScheduledFarmerAdvisories,
+  handleInboundFarmerSms,
+} = require('../server');
 
 const routes = {
   '/api/admin': handleAdmin,
@@ -31,6 +38,9 @@ const routes = {
   '/api/newsletter-unsubscribe': unsubscribe,
   '/api/forecast': handleForecast,
   '/api/advice': handleAdvice,
+  '/api/farmer-advisories': handleFarmerAdvisories,
+  '/api/farmer-advisories-cron': handleScheduledFarmerAdvisories,
+  '/api/farmer-advisories-inbound': handleInboundFarmerSms,
 };
 
 module.exports = async (request, response) => {
