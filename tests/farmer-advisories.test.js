@@ -54,8 +54,9 @@ test('forecast SMS gives clear weather and climate advice without excess punctua
   assert.match(message, /about 16 mm of rain/);
   assert.match(message, /Clear drains and protect young crops/);
   assert.match(message, /work in cooler hours and drink water/);
+  assert.match(message, /https:\/\/ecosynic\.or\.ke/);
   assert.match(message, /Reply STOP to opt out/);
-  assert.doesNotMatch(message, /:/);
+  assert.doesNotMatch(message.replace(/https:\/\/ecosynic\.or\.ke/, ''), /:/);
   assert.ok(message.length <= 320);
 });
 
@@ -66,7 +67,8 @@ test('dry forecast draft stays concise and gives a clear water-saving action', (
   });
   assert.match(message, /Little rain is expected\. Mulch crops and use water carefully\./);
   assert.match(message, /Protect soil with plant cover and use water wisely\./);
-  assert.doesNotMatch(message, /:/);
+  assert.match(message, /https:\/\/ecosynic\.or\.ke/);
+  assert.doesNotMatch(message.replace(/https:\/\/ecosynic\.or\.ke/, ''), /:/);
   assert.ok(message.length <= 320);
 });
 
