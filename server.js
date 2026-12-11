@@ -559,9 +559,9 @@ function serveStatic(url, response) {
   fs.createReadStream(filePath).pipe(response);
 }
 
+const farmerAdvisories = createFarmerAdvisoryHandlers({ getForecast, regions });
 async function handleRequest(request, response) {
   const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
-  const farmerAdvisories = createFarmerAdvisoryHandlers({ getForecast, regions });
   if (url.pathname === '/api/farmer-advisories') {
     await farmerAdvisories.handleAdmin(request, response);
     return;
